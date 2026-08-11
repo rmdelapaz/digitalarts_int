@@ -534,10 +534,10 @@
                     </table>
                 </div>
 
-                <canvas id="pressure-curves" width="800" height="400" style="max-width: 100%; height: auto; border: 2px solid #ddd; border-radius: 8px; background: white;"></canvas>
+                <canvas id="pressure-curves-canvas" width="800" height="400" style="max-width: 100%; height: auto; border: 2px solid #ddd; border-radius: 8px; background: white;"></canvas>
                 
                 <script>
-                    const pressureCanvas = document.getElementById('pressure-curves');
+                    const pressureCanvas = document.getElementById('pressure-curves-canvas');
                     const pCtx = pressureCanvas.getContext('2d');
                     
                     // Handle high DPI
