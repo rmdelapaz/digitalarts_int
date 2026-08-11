@@ -1,5 +1,5 @@
 /**
- * Course Enhancement JavaScript
+ * Digital Artistry Course Enhancement JavaScript
  * Provides interactive features, smooth scrolling, progress tracking, and more
  */
 
@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Course enhancements loaded');
     
     // Initialize all enhancements
-    initProgressIndicator();
     initSmoothScrolling();
     initCodeCopyButtons();
     initInteractiveTOC();
@@ -95,36 +94,29 @@ function initCodeCopyButtons() {
  * Interactive Table of Contents
  */
 function initInteractiveTOC() {
-    // Highlight current section in TOC
+    // Highlight the current section in the "In This Lesson" TOC.
+    // Observe the elements the TOC links actually point to (usually <section id="...">),
+    // not the headings — the ids live on the section wrappers.
     const tocLinks = document.querySelectorAll('.toc-link');
-    const sections = document.querySelectorAll('h2, h3');
-    
-    if (tocLinks.length === 0 || sections.length === 0) return;
-    
-    const observerOptions = {
-        root: null,
-        rootMargin: '-20% 0px -70% 0px',
-        threshold: 0
-    };
-    
-    const observerCallback = (entries) => {
+    if (!tocLinks.length) return;
+
+    const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
             const id = entry.target.getAttribute('id');
-            const tocLink = document.querySelector(`.toc-link[href="#${id}"]`);
-            
-            if (tocLink) {
-                if (entry.isIntersecting) {
-                    // Remove active class from all links
-                    tocLinks.forEach(link => link.classList.remove('active'));
-                    // Add active class to current link
-                    tocLink.classList.add('active');
-                }
+            const link = document.querySelector(`.toc-link[href="#${id}"]`);
+            if (link) {
+                tocLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
             }
         });
-    };
-    
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
-    sections.forEach(section => observer.observe(section));
+    }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+    tocLinks.forEach(link => {
+        const id = link.getAttribute('href')?.slice(1);
+        const target = id && document.getElementById(id);
+        if (target) observer.observe(target);
+    });
 }
 
 /**
@@ -283,7 +275,7 @@ function initKeyboardShortcuts() {
         },
         'h': () => {
             // Go home
-            window.location.href = '/index.html';
+            window.location.href = 'index.html';
         },
         '?': () => {
             // Show keyboard shortcuts help
@@ -344,25 +336,63 @@ function initKeyboardShortcuts() {
  */
 function initThemeToggle() {
     const themeToggle = document.getElementById('theme-toggle');
+
+    // Saved preference, else follow the OS setting
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = saved || (prefersDark ? 'dark' : 'light');
+    applyTheme(initialTheme);
+
     if (!themeToggle) return;
-    
-    // Check for saved theme preference or default to light
-    const currentTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    
+
     themeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
         const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-        
-        document.documentElement.setAttribute('data-theme', newTheme);
+        applyTheme(newTheme);
         localStorage.setItem('theme', newTheme);
-        
-        // Update button text/icon
-        themeToggle.textContent = newTheme === 'light' ? '🌙' : '☀️';
-        
         // Smooth transition
         document.documentElement.style.transition = 'background-color 0.3s, color 0.3s';
     });
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('#theme-toggle').forEach(btn => {
+        btn.textContent = theme === 'light' ? '🌙' : '☀️';
+        btn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+    });
+    reinitMermaid(theme);
+}
+
+// Re-theme Mermaid diagrams when the color theme changes.
+// Relies on the page head exposing the imported library as window.__mermaid.
+function reinitMermaid(theme) {
+    const mermaid = window.__mermaid;
+    if (!mermaid) return;
+
+    const isDark = theme === 'dark';
+    mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        themeVariables: isDark
+            ? { primaryColor: '#334155', primaryTextColor: '#e2e8f0', primaryBorderColor: '#6366f1', lineColor: '#94a3b8', secondaryColor: '#1e293b', tertiaryColor: '#0f172a' }
+            : { primaryColor: '#eef1fd', primaryTextColor: '#1e293b', primaryBorderColor: '#667eea', lineColor: '#64748b', secondaryColor: '#f8fafc', tertiaryColor: '#f1f5f9' }
+    });
+
+    document.querySelectorAll('.mermaid').forEach(el => {
+        // Preserve the original source. A raw <br> in the authored markup is parsed into a
+        // <br> DOM element, which el.textContent silently drops — collapsing multi-line
+        // labels onto one line. Convert those back to the literal "<br/>" before capturing.
+        if (!el.dataset.src) {
+            const tmp = el.cloneNode(true);
+            tmp.querySelectorAll('br').forEach(br => br.replaceWith('<br/>'));
+            el.dataset.src = tmp.textContent.trim();
+        }
+        el.removeAttribute('data-processed');
+        el.innerHTML = el.dataset.src;
+    });
+
+    try { mermaid.run(); } catch (_) { /* diagram may not exist on this page */ }
 }
 
 /**

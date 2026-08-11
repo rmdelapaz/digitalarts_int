@@ -263,30 +263,6 @@
             }
         }
         
-        /* Progress tracker */
-        .progress-tracker {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            margin: 2rem 0;
-        }
-        
-        .progress-bar-container {
-            background: #f0f0f0;
-            height: 20px;
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 1rem 0;
-        }
-        
-        .progress-bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #f093fb, #f5576c);
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-        
         /* Prerequisites banner */
         .prerequisites-banner {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -355,14 +331,20 @@
     <a href="#main-content" class="skip-to-main">Skip to main content</a>
     
     <!-- Navigation -->
-    <nav>
+    <nav class="main-nav">
         <div class="nav-container">
             <a href="index.html" class="nav-logo">🎨 Intermediate Digital Artistry</a>
-            <div class="nav-links">
+            <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="nav-links">
+                ☰
+            </button>
+            <div class="nav-links" id="nav-links">
                 <a href="#modules">Modules</a>
                 <a href="#about">About</a>
                 <a href="#faq">FAQ</a>
-                <button id="theme-toggle" aria-label="Toggle theme">🌙</button>
+                <span class="nav-divider"></span>
+                <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+                <a href="https://rays-home.netlify.app/contact">Contact</a>
+                <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙</button>
             </div>
         </div>
     </nav>
@@ -406,15 +388,6 @@
                     <span class="stat-number">Pro</span>
                     <span class="stat-label">Level Skills</span>
                 </div>
-            </div>
-
-            <!-- Progress Tracker -->
-            <div class="progress-tracker" id="progress-tracker">
-                <h2>📊 Your Learning Progress</h2>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="progress-bar"></div>
-                </div>
-                <p id="progress-text">Ready to level up! Start with Module 1: Advanced Brush Mastery.</p>
             </div>
 
             <!-- Learning Path Section -->
@@ -902,118 +875,23 @@
     </main>
 
     <!-- Footer -->
-    <footer style="background: #2c3e50; color: white; padding: 3rem 0; margin-top: 4rem;">
-        <div class="container">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
-                <div>
-                    <h4>Course Navigation</h4>
-                    <ul style="list-style: none; padding: 0;">
-                        <li style="padding: 0.5rem 0;"><a href="custom_brush_creation.html" style="color: #ecf0f1;">Module 1: Brush Mastery</a></li>
-                        <li style="padding: 0.5rem 0;"><a href="#modules" style="color: #ecf0f1;">All Modules</a></li>
-                        <li style="padding: 0.5rem 0;"><a href="#faq" style="color: #ecf0f1;">FAQ</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4>Resources</h4>
-                    <ul style="list-style: none; padding: 0;">
-                        <li style="padding: 0.5rem 0;"><a href="#about" style="color: #ecf0f1;">About This Course</a></li>
-                        <li style="padding: 0.5rem 0;"><a href="#faq" style="color: #ecf0f1;">FAQ</a></li>
-                        <li style="padding: 0.5rem 0;"><a href="#modules" style="color: #ecf0f1;">All Modules</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4>About</h4>
-                    <p style="line-height: 1.6; color: #bdc3c7;">
-                        Intermediate course for digital artists ready to master advanced techniques and build professional portfolios. Software-independent training for aspiring professional artists.
-                    </p>
-                </div>
-            </div>
-            <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #34495e;">
-                <p>&copy; 2024 Intermediate Digital Artistry Course. Level up your digital art! 🚀</p>
-                <p style="margin-top: 15px;"><a href="https://rays-home.netlify.app/contact" style="color: #ccc;">📬 Contact</a></p>
-                <p style="margin-top: 8px;"><a href="https://rays-home.netlify.app/" style="color: #ccc;">← Back to Ray's House of Fun</a></p>
-            </div>
+    <footer class="site-footer">
+        <p>&copy; 2024 Ray de la Paz. Intermediate Digital Artistry Course. Level up your digital art! 🚀</p>
+        <div class="footer-links">
+            <a href="https://rays-home.netlify.app/">Ray's House of Fun</a>
+            <a href="https://rays-home.netlify.app/contact">Contact</a>
+            <a href="#" id="print-button">Print Page</a>
         </div>
+        <p><small>Press <kbd>?</kbd> for keyboard shortcuts</small></p>
     </footer>
 
     <!-- Scripts -->
     <script>
-        // Theme toggle
-        const themeToggle = document.getElementById('theme-toggle');
-        if (themeToggle) {
-            const currentTheme = localStorage.getItem('theme') || 'light';
-            document.documentElement.setAttribute('data-theme', currentTheme);
-            themeToggle.textContent = currentTheme === 'light' ? '🌙' : '☀️';
-            
-            themeToggle.addEventListener('click', () => {
-                const current = document.documentElement.getAttribute('data-theme');
-                const newTheme = current === 'light' ? 'dark' : 'light';
-                document.documentElement.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                themeToggle.textContent = newTheme === 'light' ? '🌙' : '☀️';
-            });
-        }
-
-        // Progress tracking
-        function updateProgress() {
-            const modules = [
-                '1_1', '1_2', '1_3',
-                '2_1', '2_2', '2_3',
-                '3_1', '3_2', '3_3',
-                '4_1', '4_2', '4_3',
-                '5_1', '5_2', '5_3',
-                '6_1', '6_2', '6_3',
-                '7_1', '7_2', '7_3'
-            ];
-            
-            let completed = 0;
-            modules.forEach(module => {
-                if (localStorage.getItem(`module_${module}_completed`) === 'true') {
-                    completed++;
-                }
-            });
-            
-            const percentage = (completed / modules.length) * 100;
-            const progressBar = document.getElementById('progress-bar');
-            const progressText = document.getElementById('progress-text');
-            
-            if (progressBar) {
-                progressBar.style.width = `${percentage}%`;
-            }
-            
-            if (progressText) {
-                if (completed === 0) {
-                    progressText.textContent = 'Ready to level up! Start with Module 1: Advanced Brush Mastery.';
-                } else if (completed === modules.length) {
-                    progressText.textContent = '🎉 Congratulations! You\'ve completed the intermediate course!';
-                } else {
-                    progressText.textContent = `${completed} of ${modules.length} lessons completed (${Math.round(percentage)}%)`;
-                }
-            }
-        }
-        
-        // Update progress on page load
-        updateProgress();
-
         // FAQ toggle
         document.querySelectorAll('.faq-question').forEach(question => {
             question.addEventListener('click', () => {
                 const faqItem = question.parentElement;
                 faqItem.classList.toggle('active');
-            });
-        });
-
-        // Smooth scrolling for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
             });
         });
 
@@ -1036,5 +914,7 @@
             observer.observe(card);
         });
     </script>
+    <script src="js/clipboard.js"></script>
+    <script src="js/course-enhancements.js"></script>
 </body>
 </html>
